@@ -1,4 +1,5 @@
 # uniqlo_wake_up
+Absolutely no AI used! 
 
 this is a rebuild of the uniqlo wake up in flutter. My goal is to make it 
 as close as possible to the original, but with a few enhancements. It uses the 
