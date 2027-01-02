@@ -37,9 +37,7 @@ class WavMetadata {
   );
 }
 
-Future<void> makeAlarmWav(WeatherType weatherType) async {
-  var time = DateTime.now();
-
+Future<Uint8List> makeAlarmWav(WeatherType weatherType, DateTime time) async {
   int hour = time.hour > 12 ? time.hour - 12 : time.hour; // conv this to 12 hr
   bool isPm = time.hour >= 12;
   String hoursString = hour < 10 ? '0${hour.toString()}' : hour.toString();
@@ -122,8 +120,7 @@ Future<void> makeAlarmWav(WeatherType weatherType) async {
   );
   print('debugging final track:');
   final finalMeta = getWavMetadata(musicTrackAdded, true);
-  final file = File('announce_test.wav');
-  await file.writeAsBytes(musicTrackAdded);
+  return musicTrackAdded;
 }
 
 Uint8List assembleAnnounceWav(
@@ -145,7 +142,6 @@ Uint8List assembleAnnounceWav(
   out.setRange(0, header.length, header);
   out.setRange(header.length, out.length, pcm);
 
-  // Patch sizes using a view over `out` (sublistView of a sublist would be a copy).
   final bd = ByteData.sublistView(out);
   bd.setUint32(4, out.length - 8, Endian.little); // RIFF chunk size
   bd.setUint32(
@@ -318,17 +314,4 @@ void fadeAudioModifer({
     size: size,
     data: bytes.sublist(offset, offset + size),
   );
-}
-
-Future<void> main() async {
-  Api api = Api(curLatitude: null, curLongitude: null);
-  var place = await api.getCoordsFromString('Brunswick, Melbourne');
-  api.curLongitude = place!.$2;
-  api.curLatitude = place.$1;
-  var weather = await api.getWeather();
-  print(weather!.weatherType);
-
-  // get weatherdata
-
-  await makeAlarmWav(WeatherType.rainy);
 }

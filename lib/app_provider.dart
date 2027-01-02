@@ -1,4 +1,8 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uniqlo_wake_up/utils/api.dart';
 import 'package:uniqlo_wake_up/utils/geolocation_service.dart';
@@ -12,6 +16,8 @@ class AppProvider with ChangeNotifier {
   bool needsLocationPrompt = false;
   bool hasInitialised = false;
   String? locationString;
+  late Directory localDirectory;
+  late File alarmDataFile;
   ({WeatherType weatherType, double curTemp, double maxTemp, double minTemp})?
   weatherData;
 
@@ -59,6 +65,10 @@ class AppProvider with ChangeNotifier {
       sharedPreferences!.setDouble('cur_longitude', curLongitude!);
       hasInitialised = true;
     }
+    // get the handle to the alarm data file, or create it.
+    localDirectory = await getApplicationDocumentsDirectory();
+    alarmDataFile = File('${localDirectory.path}/alarm_data.json');
+
     notifyListeners();
   }
 
